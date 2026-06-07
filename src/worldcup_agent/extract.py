@@ -1,6 +1,15 @@
 from __future__ import annotations
 
+import re
+
 from worldcup_agent.schemas import FootballFact
+
+
+_NEGATED_INJURY_PATTERNS = (
+    re.compile(r"\bno\s+major\b.{0,40}\binjur(?:y|ies)\b"),
+    re.compile(r"\bno\b.{0,60}\binjur(?:y|ies)\b.{0,30}\bare reported\b"),
+    re.compile(r"\bno\b.{0,40}\binjury concerns?\b"),
+)
 
 
 def extract_facts_from_snippet(
@@ -24,7 +33,7 @@ def extract_facts_from_snippet(
             )
         )
 
-    if "injury" in lower or "miss" in lower or "injuries" in lower:
+    if ("injury" in lower or "miss" in lower or "injuries" in lower) and not _has_negated_injury_signal(lower):
         team = team_b if team_b.lower() in lower else None
         facts.append(
             FootballFact(
@@ -70,3 +79,7 @@ def extract_facts_from_snippet(
         )
 
     return facts
+
+
+def _has_negated_injury_signal(text: str) -> bool:
+    return any(pattern.search(text) for pattern in _NEGATED_INJURY_PATTERNS)

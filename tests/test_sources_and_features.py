@@ -1,10 +1,6 @@
 from datetime import date
-from pathlib import Path
-import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from tests.fixtures.source_snippets import ARGENTINA_FRANCE_PREVIEW
+from tests.fixtures.source_snippets import ARGENTINA_FRANCE_PREVIEW, SPAIN_GERMANY_PREVIEW
 from worldcup_agent.extract import extract_facts_from_snippet
 from worldcup_agent.features import build_features
 from worldcup_agent.schemas import AnalysisRequest
@@ -54,3 +50,17 @@ def test_build_features_reflects_injury_and_cautious_final():
     assert features.competition_modifier < 0
     assert features.data_completeness >= 0.5
     assert any("defender" in note for note in features.notes)
+
+
+def test_negated_injury_report_does_not_create_attacking_penalty():
+    facts = extract_facts_from_snippet(
+        snippet=SPAIN_GERMANY_PREVIEW,
+        source_url="https://example.com/spain-germany-preview",
+        team_a="Spain",
+        team_b="Germany",
+    )
+
+    features = build_features(facts, team_a="Spain", team_b="Germany")
+
+    assert features.lineup_modifier >= 0
+    assert "Attacking availability concern may reduce goal expectation." not in features.notes
