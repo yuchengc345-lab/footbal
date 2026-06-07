@@ -40,27 +40,15 @@ def analyze_match(request: AnalysisRequest, sources: list[SourceRecord]) -> Anal
 def _build_adjustments_from_features(features) -> list[AdjustmentItem]:
     adjustments: list[AdjustmentItem] = []
     for note in features.notes:
-        lower = note.lower()
-        if "increase" in lower:
-            adjustments.append(
-                AdjustmentItem(
-                    direction="increase",
-                    magnitude=0.08,
-                    reason=note,
-                    evidence=[note],
-                    confidence="medium",
-                )
+        adjustments.append(
+            AdjustmentItem(
+                direction="reshape",
+                magnitude=0.0,
+                reason=note,
+                evidence=[note],
+                confidence="medium",
             )
-        elif "reduce" in lower:
-            adjustments.append(
-                AdjustmentItem(
-                    direction="decrease",
-                    magnitude=0.06,
-                    reason=note,
-                    evidence=[note],
-                    confidence="medium",
-                )
-            )
+        )
 
     if not adjustments:
         adjustments.append(

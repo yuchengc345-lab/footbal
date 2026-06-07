@@ -28,6 +28,8 @@ def test_analyze_match_returns_traceable_probability_distribution():
     assert result.status == "completed"
     assert result.analysis_id
     assert sum(result.probabilities.as_list()) == 1.0
+    assert result.probabilities == result.baseline.probabilities
     assert result.sources[0].url == "https://example.com/argentina-france-preview"
     assert result.key_factors
     assert result.adjustments
+    assert all(adjustment.magnitude == 0.0 for adjustment in result.adjustments)
