@@ -53,7 +53,7 @@ def _sources_from_request(request: AnalysisRequest) -> list[SourceRecord]:
                 title=f"User supplied source {index + 1}",
                 retrieved_at=now,
                 source_type="user_supplied",
-                summary=request.manual_notes or "User supplied source URL without manual notes.",
+                summary="User supplied source URL; content retrieval is pending for the MVP.",
                 confidence="medium",
             )
         )
