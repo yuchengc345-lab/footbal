@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, HttpUrl, field_validator, model_validator
 
 
+Probability = Annotated[float, Field(ge=0.0, le=1.0)]
 Confidence = Literal["low", "medium", "high"]
 AnalysisStatus = Literal["completed", "baseline_only", "failed"]
 FactType = Literal[
@@ -32,19 +33,21 @@ class AnalysisRequest(BaseModel):
     source_urls: list[HttpUrl] = Field(default_factory=list)
     manual_notes: str | None = None
 
-    @field_validator("team_a", "team_b", "competition")
+    @field_validator("team_a", "team_b", "competition", mode="before")
     @classmethod
-    def strip_text(cls, value: str) -> str:
-        return value.strip()
+    def strip_text(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip()
+        return value
 
 
 class GoalProbabilities(BaseModel):
-    goals_0: float
-    goals_1: float
-    goals_2: float
-    goals_3: float
-    goals_4: float
-    goals_5_plus: float
+    goals_0: Probability
+    goals_1: Probability
+    goals_2: Probability
+    goals_3: Probability
+    goals_4: Probability
+    goals_5_plus: Probability
 
     @model_validator(mode="after")
     def validate_total(self) -> "GoalProbabilities":
