@@ -13,6 +13,32 @@ def test_health_endpoint():
     assert response.json() == {"status": "ok"}
 
 
+def test_cors_allows_vite_fallback_localhost_origin():
+    response = client.options(
+        "/analyze-match",
+        headers={
+            "Origin": "http://localhost:5174",
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5174"
+
+
+def test_cors_allows_127_local_vite_origin():
+    response = client.options(
+        "/analyze-match",
+        headers={
+            "Origin": "http://127.0.0.1:5173",
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://127.0.0.1:5173"
+
+
 def test_analyze_match_endpoint_returns_probabilities():
     response = client.post(
         "/analyze-match",
