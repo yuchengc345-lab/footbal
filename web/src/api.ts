@@ -44,5 +44,5 @@ async function getErrorMessage(response: Response): Promise<string> {
     // Fall through to the status-based message.
   }
 
-  return `Analysis failed with status ${response.status}`;
+  return `分析失敗，狀態碼 ${response.status}`;
 }

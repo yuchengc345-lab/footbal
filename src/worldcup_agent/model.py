@@ -33,8 +33,7 @@ def build_baseline_distribution(features: MatchFeatures) -> BaselineResult:
         expected_total_goals=round(expected_total, 3),
         probabilities=probabilities,
         explanation=(
-            "Poisson-style baseline using team strength, tempo, lineup, "
-            "and competition modifiers."
+            "以 Poisson 風格基準模型估算，納入球隊實力、比賽節奏、陣容與賽事情境修正。"
         ),
     )
 
@@ -56,7 +55,7 @@ def apply_adjustments(
     return BaselineResult(
         expected_total_goals=round(adjusted_expected, 3),
         probabilities=_to_goal_probabilities(poisson_total_goals(adjusted_expected)),
-        explanation=f"{baseline.explanation} Adjusted by {capped_shift:+.3f} goals.",
+        explanation=f"{baseline.explanation} 模型調整幅度為 {capped_shift:+.3f} 球。",
     )
 
 

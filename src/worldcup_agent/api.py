@@ -9,7 +9,7 @@ from worldcup_agent.pipeline import analyze_match
 from worldcup_agent.schemas import AnalysisRequest, AnalysisResult, SourceRecord
 
 
-app = FastAPI(title="World Cup Match Agent")
+app = FastAPI(title="世界杯比賽分析 Agent")
 
 app.add_middleware(
     CORSMiddleware,
@@ -40,7 +40,7 @@ def analyze_match_endpoint(request: AnalysisRequest) -> AnalysisResult:
 def get_analysis(analysis_id: str) -> AnalysisResult:
     result = _RESULTS.get(analysis_id)
     if result is None:
-        raise HTTPException(status_code=404, detail="analysis not found")
+        raise HTTPException(status_code=404, detail="找不到分析結果")
     return result
 
 
@@ -51,10 +51,10 @@ def _sources_from_request(request: AnalysisRequest) -> list[SourceRecord]:
         sources.append(
             SourceRecord(
                 url=str(source_url),
-                title=f"User supplied source {index + 1}",
+                title=f"使用者提供來源 {index + 1}",
                 retrieved_at=now,
                 source_type="user_supplied",
-                summary="User supplied source URL; content retrieval is pending for the MVP.",
+                summary="使用者提供的來源網址；MVP 階段尚未自動抓取正文內容。",
                 confidence="medium",
             )
         )
@@ -63,7 +63,7 @@ def _sources_from_request(request: AnalysisRequest) -> list[SourceRecord]:
         sources.append(
             SourceRecord(
                 url="manual://user-notes",
-                title="Manual match notes",
+                title="手動比賽備註",
                 retrieved_at=now,
                 source_type="manual_notes",
                 summary=request.manual_notes,
@@ -75,10 +75,10 @@ def _sources_from_request(request: AnalysisRequest) -> list[SourceRecord]:
         sources.append(
             SourceRecord(
                 url="baseline://no-public-source",
-                title="Baseline-only analysis",
+                title="僅基準模型分析",
                 retrieved_at=now,
                 source_type="fallback",
-                summary="No public source or manual note was supplied. Baseline team-strength estimate only.",
+                summary="尚未提供公開來源或手動備註，因此僅使用球隊實力基準估計。",
                 confidence="low",
             )
         )

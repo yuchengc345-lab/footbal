@@ -49,7 +49,7 @@ def test_build_features_reflects_injury_and_cautious_final():
     assert features.lineup_modifier > 0
     assert features.competition_modifier < 0
     assert features.data_completeness >= 0.5
-    assert any("defender" in note for note in features.notes)
+    assert any("後衛" in note for note in features.notes)
 
 
 def test_negated_injury_report_does_not_create_attacking_penalty():
@@ -63,4 +63,4 @@ def test_negated_injury_report_does_not_create_attacking_penalty():
     features = build_features(facts, team_a="Spain", team_b="Germany")
 
     assert features.lineup_modifier >= 0
-    assert "Attacking availability concern may reduce goal expectation." not in features.notes
+    assert "進攻球員出場狀態存在疑慮，可能降低進球期望。" not in features.notes

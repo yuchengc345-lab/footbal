@@ -36,25 +36,25 @@ vi.mock("./api", () => ({
         goals_4: 0.12,
         goals_5_plus: 0.06,
       },
-      explanation: "Baseline uses team-strength priors before tactical adjustments.",
+      explanation: "基準模型先使用球隊實力先驗，再交由戰術調整層修正。",
     },
     adjustments: [
       {
         direction: "decrease",
         magnitude: 0.08,
         confidence: "medium",
-        reason: "Cautious final tempo lowers the early goal expectation.",
-        evidence: ["Manual notes mention a cautious final."],
+        reason: "決賽節奏偏謹慎，降低開局進球期望。",
+        evidence: ["手動備註提到決賽可能偏謹慎。"],
       },
     ],
-    summary: "Argentina vs France: estimated total-goals distribution peaks around 2 goals.",
+    summary: "Argentina vs France：本場總進球概率分布的峰值約落在 2 球。",
     confidence: "medium",
-    key_factors: ["Cautious final may reduce early risk-taking."],
-    risks: ["Only one public source was available."],
+    key_factors: ["決賽謹慎節奏可能降低開局冒險程度。"],
+    risks: ["目前可用公開來源較少。"],
     sources: [
       {
         url: "manual://user-notes",
-        title: "Manual match notes",
+        title: "手動比賽備註",
         summary: "notes",
         confidence: "medium",
       },
@@ -68,15 +68,15 @@ describe("App", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.type(screen.getByLabelText("Team A"), "Argentina");
-    await user.type(screen.getByLabelText("Team B"), "France");
-    await user.type(screen.getByLabelText("Match date"), "2026-06-20");
-    await user.type(screen.getByLabelText("Competition"), "World Cup");
-    await user.type(screen.getByLabelText("Manual notes"), "Final could start cautiously.");
-    await user.click(screen.getByRole("button", { name: "Analyze match" }));
+    await user.type(screen.getByLabelText("球隊 A"), "Argentina");
+    await user.type(screen.getByLabelText("球隊 B"), "France");
+    await user.type(screen.getByLabelText("比賽日期"), "2026-06-20");
+    await user.type(screen.getByLabelText("賽事"), "World Cup");
+    await user.type(screen.getByLabelText("手動備註"), "Final could start cautiously.");
+    await user.click(screen.getByRole("button", { name: "開始分析" }));
 
     expect(await screen.findByText("總進球概率")).toBeInTheDocument();
-    expect(screen.getByText("2 goals")).toBeInTheDocument();
+    expect(screen.getByText("2 球")).toBeInTheDocument();
     expect(screen.getByText("29.0%")).toBeInTheDocument();
     expect(analyzeMatch).toHaveBeenCalledWith({
       team_a: "Argentina",
@@ -87,10 +87,10 @@ describe("App", () => {
     });
     expect(screen.getByText("模型推理")).toBeInTheDocument();
     expect(screen.getByText("Argentina vs France")).toBeInTheDocument();
-    expect(screen.getByText("Expected total goals: 2.42")).toBeInTheDocument();
-    expect(screen.getByText("Baseline uses team-strength priors before tactical adjustments.")).toBeInTheDocument();
-    expect(screen.getByText("decrease · 8.0% · medium")).toBeInTheDocument();
-    expect(screen.getByText("Cautious final tempo lowers the early goal expectation.")).toBeInTheDocument();
-    expect(screen.getByText("Manual notes mention a cautious final.")).toBeInTheDocument();
+    expect(screen.getByText("預期總進球：2.42")).toBeInTheDocument();
+    expect(screen.getByText("基準模型先使用球隊實力先驗，再交由戰術調整層修正。")).toBeInTheDocument();
+    expect(screen.getByText("降低 · 8.0% · 信心中")).toBeInTheDocument();
+    expect(screen.getByText("決賽節奏偏謹慎，降低開局進球期望。")).toBeInTheDocument();
+    expect(screen.getByText("手動備註提到決賽可能偏謹慎。")).toBeInTheDocument();
   });
 });

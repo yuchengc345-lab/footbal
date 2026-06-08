@@ -4,12 +4,12 @@ import { analyzeMatch } from "./api";
 import type { AnalysisResult } from "./types";
 
 const buckets: Array<[keyof AnalysisResult["probabilities"], string]> = [
-  ["goals_0", "0 goals"],
-  ["goals_1", "1 goal"],
-  ["goals_2", "2 goals"],
-  ["goals_3", "3 goals"],
-  ["goals_4", "4 goals"],
-  ["goals_5_plus", "5+ goals"],
+  ["goals_0", "0 球"],
+  ["goals_1", "1 球"],
+  ["goals_2", "2 球"],
+  ["goals_3", "3 球"],
+  ["goals_4", "4 球"],
+  ["goals_5_plus", "5+ 球"],
 ];
 
 function asPercent(value: number): string {
@@ -18,9 +18,31 @@ function asPercent(value: number): string {
 
 function formatOptional(value: string | number | null | undefined): string {
   if (value === null || value === undefined || value === "") {
-    return "Not provided";
+    return "未提供";
   }
   return String(value);
+}
+
+function confidenceLabel(value: AnalysisResult["confidence"] | string): string {
+  return {
+    low: "低",
+    medium: "中",
+    high: "高",
+  }[value] ?? value;
+}
+
+function statusLabel(value: string): string {
+  return {
+    completed: "已完成",
+  }[value] ?? value;
+}
+
+function directionLabel(value: string): string {
+  return {
+    increase: "提高",
+    decrease: "降低",
+    reshape: "重塑分布",
+  }[value] ?? value;
 }
 
 function listOrFallback(items: string[], fallback: string) {
@@ -59,7 +81,7 @@ export function App() {
       });
       setResult(analysis);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Analysis failed");
+      setError(caught instanceof Error ? caught.message : "分析失敗");
     } finally {
       setLoading(false);
     }
@@ -69,35 +91,35 @@ export function App() {
     <main className="app-shell">
       <section className="input-band" aria-labelledby="page-title">
         <div className="intro-copy">
-          <p className="eyebrow">Local MVP</p>
+          <p className="eyebrow">本地 MVP</p>
           <h1 id="page-title">世界杯進球數分析 Agent</h1>
           <p>單場賽前分析，輸出 0/1/2/3/4/5+ 總進球概率。</p>
         </div>
 
         <form onSubmit={onSubmit} className="match-form">
           <label>
-            Team A
+            球隊 A
             <input name="team_a" required autoComplete="off" />
           </label>
           <label>
-            Team B
+            球隊 B
             <input name="team_b" required autoComplete="off" />
           </label>
           <label>
-            Match date
+            比賽日期
             <input name="match_date" required type="date" />
           </label>
           <label>
-            Competition
+            賽事
             <input name="competition" required autoComplete="off" />
           </label>
           <label className="notes">
-            Manual notes
+            手動備註
             <textarea name="manual_notes" />
           </label>
           <button type="submit" disabled={loading}>
             <Activity size={18} aria-hidden="true" />
-            {loading ? "Analyzing..." : "Analyze match"}
+            {loading ? "分析中..." : "開始分析"}
           </button>
         </form>
       </section>
@@ -109,7 +131,7 @@ export function App() {
       )}
 
       {result ? (
-        <section className="result-grid" aria-label="Match analysis result">
+        <section className="result-grid" aria-label="比賽分析結果">
           <div className="summary-panel">
             <div className="panel-heading">
               <BarChart3 size={20} aria-hidden="true" />
@@ -118,9 +140,9 @@ export function App() {
             <p>{result.summary}</p>
             <div className="meta-row">
               <span className={`confidence confidence-${result.confidence}`}>
-                Confidence: {result.confidence}
+                信心等級：{confidenceLabel(result.confidence)}
               </span>
-              <span className="status">{result.status}</span>
+              <span className="status">{statusLabel(result.status)}</span>
             </div>
           </div>
 
@@ -133,7 +155,7 @@ export function App() {
                   <div
                     className="bar-track"
                     role="meter"
-                    aria-label={`${label} probability`}
+                    aria-label={`${label} 概率`}
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={Number((probability * 100).toFixed(1))}
@@ -151,7 +173,7 @@ export function App() {
               <FileText size={18} aria-hidden="true" />
               關鍵因素
             </summary>
-            {listOrFallback(result.key_factors, "No key factors returned.")}
+            {listOrFallback(result.key_factors, "沒有回傳關鍵因素。")}
           </details>
 
           <details>
@@ -161,49 +183,50 @@ export function App() {
             </summary>
             <div className="reasoning-grid">
               <div className="reasoning-card">
-                <h3>Match</h3>
+                <h3>比賽資訊</h3>
                 <dl>
                   <div>
-                    <dt>Fixture</dt>
+                    <dt>對戰</dt>
                     <dd>
                       {result.match.team_a} vs {result.match.team_b}
                     </dd>
                   </div>
                   <div>
-                    <dt>Date</dt>
+                    <dt>日期</dt>
                     <dd>{result.match.match_date}</dd>
                   </div>
                   <div>
-                    <dt>Competition</dt>
+                    <dt>賽事</dt>
                     <dd>{result.match.competition}</dd>
                   </div>
                   <div>
-                    <dt>Market line</dt>
+                    <dt>盤口線</dt>
                     <dd>{formatOptional(result.match.market_line)}</dd>
                   </div>
                   <div>
-                    <dt>Manual notes</dt>
+                    <dt>手動備註</dt>
                     <dd>{formatOptional(result.match.manual_notes)}</dd>
                   </div>
                 </dl>
               </div>
 
               <div className="reasoning-card">
-                <h3>Baseline</h3>
+                <h3>基準模型</h3>
                 <p className="metric">
-                  Expected total goals: {result.baseline.expected_total_goals.toFixed(2)}
+                  預期總進球：{result.baseline.expected_total_goals.toFixed(2)}
                 </p>
                 <p>{result.baseline.explanation}</p>
               </div>
             </div>
 
             <div className="adjustment-list">
-              <h3>Adjustments</h3>
+              <h3>調整項目</h3>
               {result.adjustments.length > 0 ? (
                 result.adjustments.map((adjustment) => (
                   <article className="adjustment-item" key={`${adjustment.direction}-${adjustment.reason}`}>
                     <div className="adjustment-meta">
-                      {adjustment.direction} · {asPercent(adjustment.magnitude)} · {adjustment.confidence}
+                      {directionLabel(adjustment.direction)} · {asPercent(adjustment.magnitude)} · 信心
+                      {confidenceLabel(adjustment.confidence)}
                     </div>
                     <p>{adjustment.reason}</p>
                     {adjustment.evidence.length > 0 && (
@@ -216,7 +239,7 @@ export function App() {
                   </article>
                 ))
               ) : (
-                <p className="muted">No model adjustments returned.</p>
+                <p className="muted">沒有回傳模型調整項目。</p>
               )}
             </div>
           </details>
@@ -226,7 +249,7 @@ export function App() {
               <AlertTriangle size={18} aria-hidden="true" />
               風險與資料缺口
             </summary>
-            {listOrFallback([...result.risks, ...result.data_gaps], "No risks or data gaps returned.")}
+            {listOrFallback([...result.risks, ...result.data_gaps], "沒有回傳風險或資料缺口。")}
           </details>
 
           <details>
@@ -241,20 +264,20 @@ export function App() {
                     <a href={source.url} target="_blank" rel="noreferrer">
                       {source.title}
                     </a>
-                    <span>{source.confidence}</span>
+                    <span>{confidenceLabel(source.confidence)}</span>
                     <p>{source.summary}</p>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="muted">No sources returned.</p>
+              <p className="muted">沒有回傳來源。</p>
             )}
           </details>
         </section>
       ) : (
-        <section className="empty-state" aria-label="No analysis yet">
+        <section className="empty-state" aria-label="尚未分析">
           <BarChart3 size={22} aria-hidden="true" />
-          <p>Enter a match to generate the first probability distribution.</p>
+          <p>輸入比賽資訊後，即可生成第一份進球數概率分布。</p>
         </section>
       )}
     </main>

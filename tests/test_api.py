@@ -111,18 +111,18 @@ def test_analyze_match_keeps_manual_notes_out_of_url_source_summaries():
         assert "cautiously" not in source["summary"]
     assert (
         body["key_factors"].count(
-            "Key defender availability concern may increase goal expectation."
+            "關鍵後衛出場狀態存在疑慮，可能提高進球期望。"
         )
         == 1
     )
-    assert body["key_factors"].count("Cautious or slower tempo signal reduces goal expectation.") == 1
+    assert body["key_factors"].count("謹慎或偏慢的比賽節奏訊號，會降低進球期望。") == 1
 
 
 def test_get_analysis_returns_404_for_unknown_analysis_id():
     response = client.get("/analysis/missing-analysis-id-for-test")
 
     assert response.status_code == 404
-    assert response.json() == {"detail": "analysis not found"}
+    assert response.json() == {"detail": "找不到分析結果"}
 
 
 def test_analyze_match_uses_fallback_source_without_urls_or_manual_notes():

@@ -32,7 +32,7 @@ def test_baseline_distribution_uses_feature_modifiers():
 
     assert 1.8 <= baseline.expected_total_goals <= 3.2
     assert sum(baseline.probabilities.as_list()) == pytest.approx(1.0)
-    assert "Poisson-style" in baseline.explanation
+    assert "Poisson" in baseline.explanation
 
 
 def test_apply_adjustments_caps_total_shift():

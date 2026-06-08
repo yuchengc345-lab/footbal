@@ -35,18 +35,18 @@ def compose_report(
     risks = []
     data_gaps = []
     if len(sources) < 2:
-        risks.append("Only one public source was available, so source cross-validation is limited.")
+        risks.append("目前可用公開來源少於兩個，來源交叉驗證能力有限。")
     if features.data_completeness < 0.6:
-        data_gaps.append("Lineup, injury, or tactical information is incomplete.")
+        data_gaps.append("陣容、傷停或戰術資訊仍不完整。")
 
-    key_factors = features.notes[:5] or ["Baseline team-strength estimate drives this analysis."]
+    key_factors = features.notes[:5] or ["本次分析主要由球隊實力基準估計驅動。"]
     peak_goals = max(
         enumerate(adjusted.probabilities.as_list()),
         key=lambda item: item[1],
     )[0]
     summary = (
-        f"{request.team_a} vs {request.team_b}: estimated total-goals distribution "
-        f"peaks around {peak_goals} goals."
+        f"{request.team_a} vs {request.team_b}：本場總進球概率分布的峰值約落在 "
+        f"{peak_goals} 球。"
     )
     return AnalysisResult(
         analysis_id=analysis_id,
