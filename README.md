@@ -78,6 +78,8 @@ Open:
 http://127.0.0.1:5173
 ```
 
+If port `5173` is already in use, Vite will print the actual local URL, such as `http://localhost:5174/`.
+
 ### Codex NPM Caveat
 
 Plain `npm` may be unavailable in this Codex environment. When needed, run frontend commands with the bundled Node runtime and npm CLI:
