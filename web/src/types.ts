@@ -16,15 +16,42 @@ export type SourceRecord = {
   confidence: string;
 };
 
+export type AnalysisRequest = {
+  team_a: string;
+  team_b: string;
+  match_date: string;
+  competition: string;
+  market_line?: number | null;
+  source_urls?: string[];
+  manual_notes?: string | null;
+};
+
+export type BaselineResult = {
+  expected_total_goals: number;
+  probabilities: GoalProbabilities;
+  explanation: string;
+};
+
+export type AdjustmentItem = {
+  direction: "increase" | "decrease" | "reshape";
+  magnitude: number;
+  reason: string;
+  evidence: string[];
+  confidence: "low" | "medium" | "high";
+};
+
 export type AnalysisResult = {
   analysis_id: string;
   status: string;
+  match: AnalysisRequest;
   probabilities: GoalProbabilities;
   summary: string;
   confidence: "low" | "medium" | "high";
   key_factors: string[];
   risks: string[];
   sources: SourceRecord[];
+  baseline: BaselineResult;
+  adjustments: AdjustmentItem[];
   data_gaps: string[];
 };
 

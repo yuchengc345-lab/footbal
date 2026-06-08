@@ -10,8 +10,39 @@ export async function analyzeMatch(payload: AnalyzeMatchPayload): Promise<Analys
   });
 
   if (!response.ok) {
-    throw new Error(`Analysis failed with status ${response.status}`);
+    throw new Error(await getErrorMessage(response));
   }
 
   return response.json();
+}
+
+async function getErrorMessage(response: Response): Promise<string> {
+  try {
+    const body = (await response.json()) as { detail?: unknown };
+    if (typeof body.detail === "string") {
+      return body.detail;
+    }
+
+    if (Array.isArray(body.detail)) {
+      const messages = body.detail
+        .map((item) => {
+          if (typeof item === "string") {
+            return item;
+          }
+          if (item && typeof item === "object" && "msg" in item) {
+            return String(item.msg);
+          }
+          return null;
+        })
+        .filter(Boolean)
+        .join("; ");
+      if (messages) {
+        return messages;
+      }
+    }
+  } catch {
+    // Fall through to the status-based message.
+  }
+
+  return `Analysis failed with status ${response.status}`;
 }

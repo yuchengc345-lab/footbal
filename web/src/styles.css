@@ -59,6 +59,12 @@ h2 {
   letter-spacing: 0;
 }
 
+h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  letter-spacing: 0;
+}
+
 p {
   line-height: 1.6;
 }
@@ -238,6 +244,63 @@ li {
   line-height: 1.5;
 }
 
+.reasoning-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.9fr) minmax(260px, 1.1fr);
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.reasoning-card,
+.adjustment-item {
+  border: 1px solid #e1e8eb;
+  border-radius: 8px;
+  padding: 14px;
+  background: #fbfcfc;
+}
+
+dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+dl div {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 12px;
+}
+
+dt {
+  color: #58656d;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+dd {
+  margin: 0;
+}
+
+.metric {
+  margin: 0 0 8px;
+  color: #1f6f62;
+  font-weight: 800;
+}
+
+.adjustment-list {
+  margin-top: 16px;
+}
+
+.adjustment-item + .adjustment-item {
+  margin-top: 10px;
+}
+
+.adjustment-meta {
+  color: #58656d;
+  font-size: 12px;
+  font-weight: 800;
+}
+
 .source-list a {
   color: #1f6f62;
   font-weight: 800;
@@ -270,8 +333,19 @@ li {
     grid-template-columns: 1fr;
   }
 
+  .reasoning-grid {
+    grid-template-columns: 1fr;
+  }
+
   .empty-state {
     margin: 24px;
+  }
+}
+
+@media (max-width: 620px) {
+  dl div {
+    grid-template-columns: 1fr;
+    gap: 4px;
   }
 }
 

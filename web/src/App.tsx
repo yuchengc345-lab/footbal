@@ -1,4 +1,4 @@
-import { Activity, AlertTriangle, BarChart3, Database, FileText } from "lucide-react";
+import { Activity, AlertTriangle, BarChart3, Database, FileText, SlidersHorizontal } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { analyzeMatch } from "./api";
 import type { AnalysisResult } from "./types";
@@ -14,6 +14,13 @@ const buckets: Array<[keyof AnalysisResult["probabilities"], string]> = [
 
 function asPercent(value: number): string {
   return `${(value * 100).toFixed(1)}%`;
+}
+
+function formatOptional(value: string | number | null | undefined): string {
+  if (value === null || value === undefined || value === "") {
+    return "Not provided";
+  }
+  return String(value);
 }
 
 function listOrFallback(items: string[], fallback: string) {
@@ -145,6 +152,73 @@ export function App() {
               關鍵因素
             </summary>
             {listOrFallback(result.key_factors, "No key factors returned.")}
+          </details>
+
+          <details>
+            <summary>
+              <SlidersHorizontal size={18} aria-hidden="true" />
+              模型推理
+            </summary>
+            <div className="reasoning-grid">
+              <div className="reasoning-card">
+                <h3>Match</h3>
+                <dl>
+                  <div>
+                    <dt>Fixture</dt>
+                    <dd>
+                      {result.match.team_a} vs {result.match.team_b}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Date</dt>
+                    <dd>{result.match.match_date}</dd>
+                  </div>
+                  <div>
+                    <dt>Competition</dt>
+                    <dd>{result.match.competition}</dd>
+                  </div>
+                  <div>
+                    <dt>Market line</dt>
+                    <dd>{formatOptional(result.match.market_line)}</dd>
+                  </div>
+                  <div>
+                    <dt>Manual notes</dt>
+                    <dd>{formatOptional(result.match.manual_notes)}</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div className="reasoning-card">
+                <h3>Baseline</h3>
+                <p className="metric">
+                  Expected total goals: {result.baseline.expected_total_goals.toFixed(2)}
+                </p>
+                <p>{result.baseline.explanation}</p>
+              </div>
+            </div>
+
+            <div className="adjustment-list">
+              <h3>Adjustments</h3>
+              {result.adjustments.length > 0 ? (
+                result.adjustments.map((adjustment) => (
+                  <article className="adjustment-item" key={`${adjustment.direction}-${adjustment.reason}`}>
+                    <div className="adjustment-meta">
+                      {adjustment.direction} · {asPercent(adjustment.magnitude)} · {adjustment.confidence}
+                    </div>
+                    <p>{adjustment.reason}</p>
+                    {adjustment.evidence.length > 0 && (
+                      <ul>
+                        {adjustment.evidence.map((evidence) => (
+                          <li key={evidence}>{evidence}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </article>
+                ))
+              ) : (
+                <p className="muted">No model adjustments returned.</p>
+              )}
+            </div>
           </details>
 
           <details>
